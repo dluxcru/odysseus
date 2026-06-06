@@ -1,14 +1,14 @@
-# Technoarcanum — Odysseus fork notes
+# Local deployment config — Odysseus fork notes
 
-This branch (`technoarcanum`) holds Technoarcanum-specific config on top of upstream Odysseus.
+This branch (`local`) holds local deployment config on top of upstream Odysseus.
 
 ## Our files (do not overwrite on merge)
 
 | File | Purpose |
 |------|---------|
-| `compose.yaml` | Podman compose for Technoarcanum — Ollama backend via ai-internal network, nomic-embed-text embeddings, Doppler password injection |
+| `compose.yaml` | Podman compose — Ollama backend via ai-internal network, nomic-embed-text embeddings, Doppler password injection |
 | `.gitignore` additions | `.env`, `data/`, `logs/` — prevent secrets/state from being committed |
-| `TECHNOARCANUM.md` | This file |
+| `LOCAL.md` | This file |
 
 ## Pulling a new upstream release
 
@@ -17,7 +17,7 @@ cd ~/AI/odysseus
 git fetch upstream
 git merge upstream/master
 # Resolve conflicts — keep our compose.yaml and .gitignore additions
-git push origin technoarcanum
+git push origin local
 
 # Bump the submodule pointer in the parent repo
 cd ~/AI
