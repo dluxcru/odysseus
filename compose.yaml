@@ -1,0 +1,80 @@
+services:
+  odysseus:
+    build: .
+    container_name: odysseus
+    ports:
+      - "127.0.0.1:7000:7000"
+    volumes:
+      - odysseus-data:/app/data
+      - odysseus-logs:/app/logs
+      - odysseus-ssh:/app/.ssh
+      - odysseus-hf:/app/.cache/huggingface
+      - odysseus-local:/app/.local
+      - /home/dluxcru/.config/mcp-wrappers:/mcp-wrappers:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      # Model backend — Ollama via ai-internal network (container name resolves)
+      - LLM_HOST=ollama
+      - OLLAMA_BASE_URL=http://ollama:11434
+      - LLM_HOSTS=http://ollama:11434/v1
+      # Embeddings — use nomic-embed-text already in Ollama (avoids FastEmbed HF download)
+      - EMBEDDING_URL=http://ollama:11434/v1/embeddings
+      - EMBEDDING_MODEL=nomic-embed-text
+      # Reuse existing SearXNG on host instead of bundled one
+      - SEARXNG_INSTANCE=http://host.docker.internal:8082
+      - CHROMADB_HOST=chromadb
+      - CHROMADB_PORT=8000
+      - DATABASE_URL=sqlite:///./data/app.db
+      - AUTH_ENABLED=true
+      - LOCALHOST_BYPASS=false
+      - ODYSSEUS_ADMIN_USER=admin
+      - ODYSSEUS_ADMIN_PASSWORD=${ODYSSEUS_ADMIN_PASSWORD}
+      - ALLOWED_ORIGINS=http://odysseus.technoarcanum.localhost,http://localhost:7000,http://127.0.0.1:7000
+      - SECURE_COOKIES=false
+      - PUID=1000
+      - PGID=1000
+    depends_on:
+      chromadb:
+        condition: service_started
+    networks:
+      - default
+      - ai-internal
+    restart: unless-stopped
+
+  chromadb:
+    image: docker.io/chromadb/chroma:1.5.9
+    container_name: odysseus-chromadb
+    ports:
+      - "127.0.0.1:8100:8000"
+    volumes:
+      - chromadb-data:/chroma/chroma
+    environment:
+      - ANONYMIZED_TELEMETRY=FALSE
+    restart: unless-stopped
+
+  ntfy:
+    image: docker.io/binwiederhier/ntfy:v2.23.0
+    container_name: odysseus-ntfy
+    command: serve
+    ports:
+      - "127.0.0.1:8091:80"
+    volumes:
+      - ntfy-cache:/var/cache/ntfy
+    environment:
+      - NTFY_BASE_URL=http://localhost:8091
+    restart: unless-stopped
+
+volumes:
+  odysseus-data:
+  odysseus-logs:
+  odysseus-ssh:
+  odysseus-hf:
+  odysseus-local:
+  chromadb-data:
+  ntfy-cache:
+
+networks:
+  default: {}
+  ai-internal:
+    external: true
