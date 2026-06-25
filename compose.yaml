@@ -37,6 +37,10 @@ services:
     depends_on:
       chromadb:
         condition: service_started
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
     networks:
       - default
       - ai-internal
